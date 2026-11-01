@@ -31,7 +31,7 @@ async function withFixture(action) {
 
 function checkMatcher(req) {
   const version = req('minimatch/package.json').version;
-  assert.equal(version, '11.0.3', 'modern consumer resolved an unrepaired matcher');
+  assert(['11.0.3', '11.0.3+comunify.function-api.3'].includes(version), 'consumer resolved an unrepaired matcher');
   const { Minimatch, minimatch } = req('minimatch');
   assert.equal(new Minimatch(amplificationPattern, {
     optimizationLevel: 2, braceExpandMax: 8,
@@ -173,11 +173,7 @@ async function checkParser(req) {
 async function checkJsSIP(root = path.resolve(__dirname, '..')) {
   const req = createRequire(path.join(root, 'package.json'));
   const typedocReq = createRequire(req.resolve('typedoc'));
-  // TypeDoc0.28.16 uses matchOne(), removed in minimatch11. Keep this
-  // incompatible9 consumer visible; its audit finding remains unresolved.
-  assert.equal(typedocReq('minimatch/package.json').version, '9.0.9');
-  const typedocMatcher = { version: '9.0.9', resolved: typedocReq.resolve('minimatch'),
-    disposition: 'unrepaired: TypeDoc requires matchOne' };
+  const typedocMatcher = checkMatcher(typedocReq);
   const utilsRoot = path.join(path.dirname(req.resolve('typedoc')), 'lib/utils');
   const utils = await import(pathToFileURL(path.join(utilsRoot, 'paths.js')));
   const files = await import(pathToFileURL(path.join(utilsRoot, 'fs.js')));

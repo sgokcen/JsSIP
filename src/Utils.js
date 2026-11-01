@@ -287,7 +287,7 @@ exports.calculateMD5 = string => {
 			(lNumberOfWords_temp1 - (lNumberOfWords_temp1 % 64)) / 64;
 		const lNumberOfWords = (lNumberOfWords_temp2 + 1) * 16;
 		const lWordArray = new Array(lNumberOfWords - 1);
-		let lBytePosition = 0;
+		let lBytePosition;
 		let lByteCount = 0;
 
 		while (lByteCount < lMessageLength) {
@@ -308,7 +308,7 @@ exports.calculateMD5 = string => {
 
 	function wordToHex(lValue) {
 		let wordToHexValue = '',
-			wordToHexValue_temp = '',
+			wordToHexValue_temp,
 			lByte,
 			lCount;
 
@@ -344,7 +344,6 @@ exports.calculateMD5 = string => {
 		return utftext;
 	}
 
-	let x = [];
 	let k, AA, BB, CC, DD, a, b, c, d;
 	const S11 = 7,
 		S12 = 12,
@@ -365,7 +364,7 @@ exports.calculateMD5 = string => {
 
 	string = utf8Encode(string);
 
-	x = convertToWordArray(string);
+	const x = convertToWordArray(string);
 
 	a = 0x67452301;
 	b = 0xefcdab89;
