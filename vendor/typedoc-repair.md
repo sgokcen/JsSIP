@@ -4,7 +4,7 @@ Rebuild: `python3 scripts/build-typedoc.py`; verify after `npm ci` with
 `python3 scripts/build-typedoc.py --check`. The deterministic artifact is committed
 so standalone installs need neither the parent repository nor a private prototype.
 The builder verifies the official 0.28.16 SHA512, rejects unsafe archive members,
-patches one exact public partial-match caller and declares minimatch 11.0.3.
+patches one exact public partial-match caller and declares minimatch 11.0.10.
 Upstream licenses, declarations and all unrelated bytes remain. The official
 production JS has no source maps; package metadata records the patch and builder.
 

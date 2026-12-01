@@ -31,20 +31,23 @@ async function withFixture(action) {
 
 function checkMatcher(req) {
   const version = req('minimatch/package.json').version;
-  assert(['11.0.3', '11.0.3+comunify.function-api.3'].includes(version), 'consumer resolved an unrepaired matcher');
+  assert(['11.0.10', '11.0.10+comunify.function-api.3'].includes(version), 'consumer resolved an unrepaired matcher');
   const { Minimatch, minimatch } = req('minimatch');
-  assert.equal(new Minimatch(amplificationPattern, {
+  assert.throws(() => new Minimatch(amplificationPattern, {
     optimizationLevel: 2, braceExpandMax: 8,
-  }).set.length, 8, 'first-phase amplification exceeded its cap');
+  }), { name: 'RangeError', message: "optimizationLevel 2: too many patterns from '**/..'" },
+  'first-phase amplification exceeded its cap');
   const large = new Minimatch('{x,*}/{0..999}', { optimizationLevel: 2 });
-  assert.equal(large.set.length, 2000, 'large sets must skip quadratic deduplication');
+  assert.equal(large.set.length, 1, 'numeric range must stay compact');
+  assert(large.match('x/0'));
   assert(large.match('y/999'));
+  assert(!large.match('y/1000'));
   assert(!large.match('.y/999'));
   assert(minimatch('src/keep.js', 'src/**/*.js'));
   assert(!minimatch('lib/other.ts', 'src/**/*.js'));
   assert(minimatch('src/keep.js', '!src/drop.js'));
   assert(!minimatch('src/drop.js', '!src/drop.js'));
-  return { version, resolved: req.resolve('minimatch'), cap: 8, largeSet: 2000 };
+  return { version, resolved: req.resolve('minimatch'), cap: 8, rangeRows: large.set.length };
 }
 
 function checkAmplification(glob) {

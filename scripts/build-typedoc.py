@@ -19,7 +19,7 @@ NEW = 'return mini.match(childPath.join("/"), true) !== mini.negate;'
 
 def main():
     if '--check' in sys.argv:
-        output = ROOT / 'vendor/typedoc-0.28.16+comunify.mm11.1.tgz'
+        output = ROOT / 'vendor/typedoc-0.28.16+comunify.mm11.2.tgz'
         lock = json.loads((ROOT / 'package-lock.json').read_text())
         expected = lock['packages']['node_modules/typedoc']['integrity']
         actual = 'sha512-' + base64.b64encode(hashlib.sha512(output.read_bytes()).digest()).decode()
@@ -57,13 +57,13 @@ def main():
     package = json.loads(files[name][0])
     if package['name'] != 'typedoc' or package['version'] != '0.28.16':
         raise ValueError('input identity mismatch')
-    package['version'] = '0.28.16+comunify.mm11.1'
-    package['dependencies']['minimatch'] = '11.0.3'
+    package['version'] = '0.28.16+comunify.mm11.2'
+    package['dependencies']['minimatch'] = '11.0.10'
     package['comunifyBuild'] = {'upstream': URL, 'integrity': 'sha512-' + INTEGRITY,
         'patch': {'from': OLD, 'to': NEW},
         'builderSha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     files[name] = ((json.dumps(package, indent=2) + '\n').encode(), 0o644)
-    output = ROOT / 'vendor/typedoc-0.28.16+comunify.mm11.1.tgz'
+    output = ROOT / 'vendor/typedoc-0.28.16+comunify.mm11.2.tgz'
     with output.open('wb') as raw, gzip.GzipFile(filename='', fileobj=raw, mode='wb', mtime=0) as gz:
         with tarfile.open(fileobj=gz, mode='w') as dest:
             for name, (body, mode) in sorted(files.items()):
