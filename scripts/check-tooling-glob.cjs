@@ -48,7 +48,16 @@ function checkMatcher(req) {
 }
 
 function checkAmplification(glob) {
-  const value = new glob.Glob(amplificationPattern, { braceExpandMax: 8 });
+  let value;
+  try {
+    value = new glob.Glob(amplificationPattern, { braceExpandMax: 8 });
+  } catch (error) {
+    // Newer matchers reject the over-limit pattern before traversal.
+    if (error instanceof RangeError && error.message === "optimizationLevel 2: too many patterns from '**/..'") {
+      return 'rejected-at-limit';
+    }
+    throw error;
+  }
   assert.equal(value.patterns.length, 8, 'glob embedded/raw matcher exceeded cap8');
   return value.patterns.length;
 }
@@ -102,7 +111,7 @@ async function observeCancellation(glob, mode = 'promise') {
 }
 
 async function checkGlob(req) {
-  assert.equal(req('glob/package.json').version, '14.0.3');
+  assert.equal(req('glob/package.json').version, '14.0.7');
   const results = {};
   for (const name of ['glob', 'glob/raw']) {
     const glob = req(name); // Default contains embedded dependencies; test both.
